@@ -113,9 +113,24 @@ public partial class GlobalSearchForm: AppForm
     TreeViewItem CreateParentNode(LinkItem LinkItem)
     {
         TreeViewItem Result = new();
-        Result.Header = $"{LinkItem.ItemType} - {LinkItem.Title}";
+        Result.Header = $"{LinkItem.ItemType} - {GetParentNodeTitle(LinkItem)}";
         Result.Tag = LinkItem;
         return Result;
+    }
+    /// <summary>
+    /// Returns the parent node title.
+    /// </summary>
+    /// <param name="LinkItem">The link item.</param>
+    /// <returns>The parent node title.</returns>
+    string GetParentNodeTitle(LinkItem LinkItem)
+    {
+        string Result = LinkItem?.Title ?? string.Empty;
+        BaseItem Item = LinkItem?.Item;
+        if (Item is not Folder && Item is not TextFile)
+            return Result;
+
+        string Number = DocumentItemNumbering.GetNumber(Item, false);
+        return string.IsNullOrWhiteSpace(Number) ? Result : $"{Number}. {Result}";
     }
     /// <summary>
     /// Creates a child result node.

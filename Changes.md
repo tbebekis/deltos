@@ -1,5 +1,17 @@
 # Changes
 
+## 26.12.12.1 - 2026-12-12
+
+- Preserved standalone `***` scene breaks as separate paragraphs in ODT
+  exports, even when the source has no blank lines around them.
+- Embedded local images in ODT files so they travel with the document.
+- Refreshed installed documentation when updating a single-file build.
+- Added optional document item numbering and used document order to sort
+  folder and text file groups in global search results.
+- Moved autosave file writes off the UI thread and improved autosave handling.
+- Relaxed title validation and updated the editor title and Quick View toolbar.
+- Clarified the tag list labels in the component editor.
+
 ## 2026.8.6 - 2026-08-06
 
 - Refreshed open content forms for changed items and descendants after item

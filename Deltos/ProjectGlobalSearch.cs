@@ -160,17 +160,76 @@ static public class ProjectGlobalSearch
         }
     }
     /// <summary>
+    /// Returns the search result group sort order.
+    /// </summary>
+    /// <param name="Item">The link item.</param>
+    /// <returns>The group sort order.</returns>
+    static int GetSortGroup(LinkItem Item)
+    {
+        if (Item == null)
+            return 4;
+
+        if (Item.ItemType == ItemType.Folder && Item.Place != LinkPlace.Synopsis)
+            return 0;
+        if (Item.ItemType == ItemType.TextFile && Item.Place != LinkPlace.Synopsis)
+            return 1;
+        if (Item.Place == LinkPlace.Synopsis)
+            return 2;
+        if (Item.ItemType == ItemType.Component)
+            return 3;
+
+        return 4;
+    }
+    /// <summary>
+    /// Returns a document-order sort number for a search result.
+    /// </summary>
+    /// <param name="Item">The link item.</param>
+    /// <returns>The document-order sort number.</returns>
+    static string GetSortNumber(LinkItem Item)
+    {
+        BaseItem BaseItem = Item?.Item;
+        if (BaseItem is Folder || BaseItem is TextFile || BaseItem is Document)
+            return DocumentItemNumbering.GetNumber(BaseItem, true);
+
+        return string.Empty;
+    }
+    /// <summary>
+    /// Returns the link place sort order.
+    /// </summary>
+    /// <param name="Item">The link item.</param>
+    /// <returns>The link place sort order.</returns>
+    static int GetPlaceSortOrder(LinkItem Item)
+    {
+        if (Item == null)
+            return 99;
+
+        return Item.Place switch
+        {
+            LinkPlace.Title => 0,
+            LinkPlace.Text => 1,
+            LinkPlace.Text2 => 2,
+            LinkPlace.Synopsis => 3,
+            LinkPlace.Draft => 4,
+            LinkPlace.TempFile => 5,
+            _ => 99
+        };
+    }
+    /// <summary>
     /// Sorts a link item list.
     /// </summary>
     /// <param name="List">The list to sort.</param>
     static void Sort(LinkItemList List)
     {
         List.List = List.List
-            .OrderBy(Item => Item.ItemType)
-            .ThenBy(Item => Item.Title)
-            .ThenBy(Item => Item.Place)
-            .ThenBy(Item => Item.Line)
-            .ThenBy(Item => Item.Column)
+            .GroupBy(Item => Item.Item)
+            .OrderBy(Group => Group.Min(GetSortGroup))
+            .ThenBy(Group => GetSortNumber(Group.First()))
+            .ThenBy(Group => Group.First().Title)
+            .ThenBy(Group => Group.First().ItemType)
+            .SelectMany(Group => Group
+                .OrderBy(GetPlaceSortOrder)
+                .ThenBy(Item => Item.Line)
+                .ThenBy(Item => Item.Column))
             .ToList();
     }
 

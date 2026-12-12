@@ -13,10 +13,14 @@ public class DocumentationStore
     string GetResourcePrefix() => typeof(DocumentationStore).Namespace + ".Resources.Documentation.";
     DateTime GetAssemblyWriteTimeUtc(System.Reflection.Assembly Assembly)
     {
-        if (Assembly == null || string.IsNullOrWhiteSpace(Assembly.Location) || !File.Exists(Assembly.Location))
+        string FilePath = Assembly?.Location;
+        if (string.IsNullOrWhiteSpace(FilePath))
+            FilePath = Environment.ProcessPath;
+
+        if (!File.Exists(FilePath))
             return DateTime.MinValue;
 
-        return File.GetLastWriteTimeUtc(Assembly.Location);
+        return File.GetLastWriteTimeUtc(FilePath);
     }
     string GetTargetFilePath(string ResourceName)
     {

@@ -433,7 +433,11 @@ public class DocumentExporter
         {
             bool IsFenceLine = IsMarkdownFence(Line);
             if (!InFence && !IsFenceLine && IsMarkdownAsteriskBreakLine(Line))
+            {
+                Builder.AppendLine();
                 Builder.AppendLine("\\*\\*\\*");
+                Builder.AppendLine();
+            }
             else
                 Builder.AppendLine(Line);
 
